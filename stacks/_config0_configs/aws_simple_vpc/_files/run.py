@@ -28,6 +28,9 @@ def run(stackargs):
                              tags="tfvar,db",
                              types="str")
 
+    stack.parse.add_optional(key="tier_level",
+                             types="str,int")
+
     # vpc_id is only used for "selectors"
     # e.g. you need to create the vpc before getting the id unless
     # using a selector to query the value after creation
@@ -46,7 +49,7 @@ def run(stackargs):
                              types="str")
 
     # Add execgroup
-    stack.add_execgroup("williaumwu:::config0-e2e-authoring::simple_vpc",
+    stack.add_execgroup("config0-hub:::aws_networking::vpc_simple",
                         "tf_execgroup")
 
     # Add substack
@@ -136,6 +139,9 @@ def run(stackargs):
 
     if stack.get_attr("cloud_tags_hash"):
         arguments["cloud_tags_hash"] = stack.cloud_tags_hash
+
+    if stack.get_attr("tier_level"):
+        arguments["tier_level"] = stack.tier_level
 
     inputargs = {
         "arguments": arguments,
