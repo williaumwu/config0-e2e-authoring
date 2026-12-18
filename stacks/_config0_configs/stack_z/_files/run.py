@@ -1,30 +1,41 @@
-"""Run the first trial. A later stack decides whether to try the second."""
+"""One run directs a failing trial, its rerun, a removal and a kept add."""
 
-from config0_stack_runtime import newStack
+import base64
+import time
 
 
 def run(stackargs):
     stack = newStack(stackargs)
-    stack.parse.add_required(key="scan_sources", types="list")
+    stack.parse.add_required(key="project_adds", types="list")
+    stack.parse.add_required(key="project_status", types="list")
+    stack.parse.add_required(key="trial_yaml", types="str")
+    stack.parse.add_required(key="kept_yaml", types="str")
     stack.parse.add_required(key="probe_hashes", types="list")
-    stack.add_substack("williaumwu:::config0-e2e-authoring::input_stack", label="input_stack")
+    stack.parse.add_required(key="commits", types="list")
+    stack.add_substack("config0-hub:::aws::project_wait", label="project_order")
     stack.add_substack("williaumwu:::config0-e2e-authoring::retry_trial", label="retry_trial")
-    stack.add_script("williaumwu:::config0-e2e-authoring::trial-check", label="check_trial")
+    stack.add_substack("williaumwu:::config0-e2e-authoring::keep_project", label="keep_project")
+    stack.add_script("williaumwu:::config0-e2e-authoring::check-project", label="check_trial")
     stack.init_variables()
     stack.init_substacks()
     stack.init_scripts()
 
-    first, second = stack.scan_sources
-    first_hash, second_hash = stack.probe_hashes
-    scan = stack.add_jiffy_cli(
-        role="repository/scan", order_type="repository-scan::api", pargs="repository scan",
-        jkwargs={"inputted": {**first, "entry_name": "trial_entry", "run_store_key": ["scans", 1]}},
-        human_description="Scan the first trial",
-    )
-    outer = stack.input_stack.insert(arguments={"scan_queue_id": scan["queue_id"]})
-    stack.check_trial.run(retries=1, env_vars={
-        "TRIAL_ROUND": "1", "TRIAL_INSERT": outer["queue_id"], "TRIAL_SCAN": scan["queue_id"],
-        "TRIAL_COMMIT": first["commit_hash"], "TRIAL_HASH": first_hash,
+    trial, kept = stack.project_adds
+    first, second = stack.commits
+    reject, accept = stack.probe_hashes
+    stack.project_order.insert(arguments={
+        "project_action": "add", "project_path": ["projects", 1], "project_wait_seconds": 900,
+        "project_request": {"owner": "williaumwu", "project_name": trial["project_name"],
+                            "yml_content": base64.b64decode(stack.trial_yaml, validate=True).decode()},
     })
-    stack.retry_trial.insert(arguments={"second_source": second, "second_hash": second_hash})
+    stack.check_trial.run(retries=1, env_vars={"CHECK_NUMBER": "1", "CHECK_COMMIT": first, "CHECK_HASH": reject})
+    # The fixture driver, not Z, uses the person's Rerun button. Allow a wait longer than one consumer.
+    deadline = str(int(time.time()) + 1800)
+    for index in range(3):
+        stack.check_trial.run(retries=1, timeout=600, env_vars={"RERUN_DEADLINE": deadline, "PASS": str(index)})
+    stack.retry_trial.insert(arguments={"check_commit": second, "check_hash": accept})
+    stack.project_order.insert(arguments={"project_action": "remove", "project_path": ["projects", 1],
+                                          "project_wait_seconds": 900})
+    stack.keep_project.insert(arguments={"kept_name": kept["project_name"], "kept_yaml": stack.kept_yaml,
+                                         "check_commit": second, "check_hash": accept})
     return stack.get_results()
