@@ -6,8 +6,9 @@ import time
 
 def run(stackargs):
     stack = newStack(stackargs)
-    stack.parse.add_required(key="project_adds", types="list")
-    stack.parse.add_required(key="project_status", types="list")
+    stack.parse.add_required(key="trial_name", types="str")
+    stack.parse.add_required(key="kept_name", types="str")
+    stack.parse.add_required(key="family", types="str")
     stack.parse.add_required(key="trial_yaml", types="str")
     stack.parse.add_required(key="kept_yaml", types="str")
     stack.parse.add_required(key="probe_hashes", types="list")
@@ -20,13 +21,13 @@ def run(stackargs):
     stack.init_substacks()
     stack.init_scripts()
 
-    trial, kept = stack.project_adds
     first, second = stack.commits
     reject, accept = stack.probe_hashes
     stack.project_order.insert(arguments={
         "project_action": "add", "project_path": ["projects", 1], "project_wait_seconds": 900,
-        "project_request": {"owner": "williaumwu", "project_name": trial["project_name"],
-                            "yml_content": base64.b64decode(stack.trial_yaml, validate=True).decode()},
+        "project_request": {"owner": "williaumwu", "project_name": stack.trial_name,
+                            "yml_content": base64.b64decode(stack.trial_yaml, validate=True).decode(),
+                            "kind": "trial", "family": stack.family},
     })
     stack.check_trial.run(retries=1, env_vars={"CHECK_NUMBER": "1", "CHECK_COMMIT": first, "CHECK_HASH": reject})
     # The fixture driver, not Z, uses the person's Rerun button. Allow a wait longer than one consumer.
@@ -36,6 +37,7 @@ def run(stackargs):
     stack.retry_trial.insert(arguments={"check_commit": second, "check_hash": accept})
     stack.project_order.insert(arguments={"project_action": "remove", "project_path": ["projects", 1],
                                           "project_wait_seconds": 900})
-    stack.keep_project.insert(arguments={"kept_name": kept["project_name"], "kept_yaml": stack.kept_yaml,
+    stack.keep_project.insert(arguments={"kept_name": stack.kept_name, "kept_yaml": stack.kept_yaml,
+                                         "family": stack.family,
                                          "check_commit": second, "check_hash": accept})
     return stack.get_results()

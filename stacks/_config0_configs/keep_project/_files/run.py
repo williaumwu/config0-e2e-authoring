@@ -7,6 +7,7 @@ def run(stackargs):
     stack = newStack(stackargs)
     stack.parse.add_required(key="kept_name", types="str")
     stack.parse.add_required(key="kept_yaml", types="str")
+    stack.parse.add_required(key="family", types="str")
     stack.parse.add_required(key="check_commit", types="str")
     stack.parse.add_required(key="check_hash", types="str")
     stack.add_substack("config0-hub:::aws::project_wait", label="project_order")
@@ -22,7 +23,8 @@ def run(stackargs):
     stack.project_order.insert(arguments={
         "project_action": "add", "project_path": ["projects", 3], "project_wait_seconds": 900,
         "project_request": {"owner": "williaumwu", "project_name": stack.kept_name,
-                            "yml_content": base64.b64decode(stack.kept_yaml, validate=True).decode()},
+                            "yml_content": base64.b64decode(stack.kept_yaml, validate=True).decode(),
+                            "kind": "kept", "family": stack.family},
     })
     stack.check_kept.run(retries=1, env_vars={"CHECK_NUMBER": "3", "CHECK_COMMIT": stack.check_commit,
                                             "CHECK_HASH": stack.check_hash})
