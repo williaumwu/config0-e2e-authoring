@@ -34,7 +34,7 @@ if __name__ == "__main__":
                 or qhost["jti"] == before["qhost"]["jti"] or qhost["iat"] <= before["at"]):
             raise ValueError("Expected a fresh QHost token, the same actor and the original SaaS expiry")
     if point == "after_second":
-        answer = read_entry(run, ["projects", 2, "status"], env=env)
+        answer = read_entry(run, ["run_definitions", 2, "status"], env=env)
         if not answer or answer["status"] != "completed":
             raise ValueError("Expected the second trial to complete")
         write_entry(run, ["checks", 2], answer, env=env)

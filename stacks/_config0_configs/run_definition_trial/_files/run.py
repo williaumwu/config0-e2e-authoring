@@ -1,4 +1,4 @@
-"""Scan inside this project. Its input stack consumes this run's scan only."""
+"""Scan inside this run_definition. Its input stack consumes this run's scan only."""
 
 
 def run(stackargs):

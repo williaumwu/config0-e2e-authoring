@@ -13,19 +13,19 @@ def run(stackargs):
     stack.parse.add_required(key="kept_yaml", types="str")
     stack.parse.add_required(key="probe_hashes", types="list")
     stack.parse.add_required(key="commits", types="list")
-    stack.add_substack("config0-hub:::aws::project_wait", label="project_order")
+    stack.add_substack("config0-hub:::aws::run_definition_wait", label="run_definition_order")
     stack.add_substack("williaumwu:::config0-e2e-authoring::retry_trial", label="retry_trial")
-    stack.add_substack("williaumwu:::config0-e2e-authoring::keep_project", label="keep_project")
-    stack.add_script("williaumwu:::config0-e2e-authoring::check-project", label="check_trial")
+    stack.add_substack("williaumwu:::config0-e2e-authoring::keep_run_definition", label="keep_run_definition")
+    stack.add_script("williaumwu:::config0-e2e-authoring::check-run-definition", label="check_trial")
     stack.init_variables()
     stack.init_substacks()
     stack.init_scripts()
 
     first, second = stack.commits
     reject, accept = stack.probe_hashes
-    stack.project_order.insert(arguments={
-        "project_action": "add", "project_path": ["projects", 1], "project_wait_seconds": 900,
-        "project_request": {"owner": "williaumwu", "project_name": stack.trial_name,
+    stack.run_definition_order.insert(arguments={
+        "run_definition_action": "add", "run_definition_path": ["run_definitions", 1], "run_definition_wait_seconds": 900,
+        "run_definition_request": {"owner": "williaumwu", "run_definition_name": stack.trial_name,
                             "yml_content": base64.b64decode(stack.trial_yaml, validate=True).decode(),
                             "kind": "trial", "family": stack.family},
     })
@@ -35,9 +35,9 @@ def run(stackargs):
     for index in range(3):
         stack.check_trial.run(retries=1, timeout=600, env_vars={"RERUN_DEADLINE": deadline, "PASS": str(index)})
     stack.retry_trial.insert(arguments={"check_commit": second, "check_hash": accept})
-    stack.project_order.insert(arguments={"project_action": "remove", "project_path": ["projects", 1],
-                                          "project_wait_seconds": 900})
-    stack.keep_project.insert(arguments={"kept_name": stack.kept_name, "kept_yaml": stack.kept_yaml,
+    stack.run_definition_order.insert(arguments={"run_definition_action": "remove", "run_definition_path": ["run_definitions", 1],
+                                          "run_definition_wait_seconds": 900})
+    stack.keep_run_definition.insert(arguments={"kept_name": stack.kept_name, "kept_yaml": stack.kept_yaml,
                                          "family": stack.family,
                                          "check_commit": second, "check_hash": accept})
     return stack.get_results()

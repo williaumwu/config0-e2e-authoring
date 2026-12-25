@@ -1,4 +1,4 @@
-"""The kept project is a new add after confirmed removal."""
+"""The kept run_definition is a new add after confirmed removal."""
 
 import base64
 
@@ -10,19 +10,19 @@ def run(stackargs):
     stack.parse.add_required(key="family", types="str")
     stack.parse.add_required(key="check_commit", types="str")
     stack.parse.add_required(key="check_hash", types="str")
-    stack.add_substack("config0-hub:::aws::project_wait", label="project_order")
-    stack.add_script("williaumwu:::config0-e2e-authoring::check-project", label="check_kept")
+    stack.add_substack("config0-hub:::aws::run_definition_wait", label="run_definition_order")
+    stack.add_script("williaumwu:::config0-e2e-authoring::check-run-definition", label="check_kept")
     stack.init_variables()
     stack.init_substacks()
     stack.init_scripts()
     second = stack.run_store.get(["checks", 2])
-    removal = stack.run_store.get(["projects", 1, "remove"])
-    if (second["status"] != "passed" or removal["project_status"] != "deleted"
-            or removal["project_id"] != second["project_id"]):
+    removal = stack.run_store.get(["run_definitions", 1, "remove"])
+    if (second["status"] != "passed" or removal["run_definition_status"] != "deleted"
+            or removal["run_definition_id"] != second["run_definition_id"]):
         raise ValueError("The second run must pass and the trial must be deleted")
-    stack.project_order.insert(arguments={
-        "project_action": "add", "project_path": ["projects", 3], "project_wait_seconds": 900,
-        "project_request": {"owner": "williaumwu", "project_name": stack.kept_name,
+    stack.run_definition_order.insert(arguments={
+        "run_definition_action": "add", "run_definition_path": ["run_definitions", 3], "run_definition_wait_seconds": 900,
+        "run_definition_request": {"owner": "williaumwu", "run_definition_name": stack.kept_name,
                             "yml_content": base64.b64decode(stack.kept_yaml, validate=True).decode(),
                             "kind": "kept", "family": stack.family},
     })
