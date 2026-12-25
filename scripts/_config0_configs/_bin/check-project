@@ -52,7 +52,8 @@ def _check(client, store, number):
     pin = entry["params"]["stack"]
     if (not scan or scan["status"] != "success" or scan["run_id"] != run or scan["queue_id"] != scan_order["queue_id"]
             or scan["checked_commit"] != env["CHECK_COMMIT"] or insert["params"]["scan_queue_id"] != scan["queue_id"]
-            or insert["params"]["inputted"]["name"] != pin or scan["fqn"] != pin or pin != f"{REPO}trial_entry:{scan['version']}"
+            or insert["params"]["inputted"]["name"] != pin or scan["stacks"].get("trial_entry") != pin
+            or pin.rpartition(":")[0] != f"{REPO}trial_entry"
             or any(order["status"] != "completed" for order in (scan_order, insert, entry))):
         raise ValueError(f"Run {run} did not execute the entry selected by its scan")
     resolver = worker_resolver(dict(env), region=env["AWS_DEFAULT_REGION"])

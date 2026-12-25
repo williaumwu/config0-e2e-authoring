@@ -26,7 +26,7 @@ def check(scan, entry, probe, observed, doc):
     pin = json.loads(entry["params"]["S"])["stack"]
     if (not scan or scan["status"] != "success" or scan["queue_id"] != env["TRIAL_SCAN"]
             or scan["run_id"] != env["RUN_ID"] or scan["checked_commit"] != env["TRIAL_COMMIT"]
-            or pin != scan["fqn"] or pin != f"{REPO}trial_entry:{scan['version']}"
+            or pin != scan["stacks"].get("trial_entry") or pin.rpartition(":")[0] != f"{REPO}trial_entry"
             or entry["role"]["S"] != "stack/trial_entry" or entry["status"]["S"] != "completed"
             or doc["fqn"] != pin):
         raise ValueError("the executed entry differs from the selected trial")
