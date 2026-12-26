@@ -5,7 +5,7 @@ import base64
 
 def run(stackargs):
     stack = newStack(stackargs)
-    stack.parse.add_optional(key="run_timeout", types="int", default=900)
+    stack.archive.run_timeout = 900
     stack.parse.add_required(key="trial_names", types="list")
     stack.parse.add_required(key="family", types="str")
     stack.parse.add_required(key="trial_yamls", types="list")

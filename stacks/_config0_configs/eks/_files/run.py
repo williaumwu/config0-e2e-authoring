@@ -30,7 +30,7 @@ class Main(newSchedStack):
 
         self.parse.add_optional(key="aws_default_region",
                                 tags="cluster,nodegroups",
-                                default="us-west-1")
+                                default="ap-northeast-1")
 
         self.parse.add_optional(key="eks_cluster_subnet_ids",
                                 tags="cluster")
@@ -187,19 +187,16 @@ class Main(newSchedStack):
     def schedule(self):
         sched = self.new_schedule()
         sched.job = "eks_cluster"
-        sched.archive.timeout = 3600
+        sched.archive.run_timeout = 2100
         sched.archive.timewait = 120
-        sched.conditions.retries = 1
-        sched.automation_phase = "infrastructure"
         sched.human_description = "Create EKS cluster"
         sched.on_success = ["eks_nodegroup"]
         self.add_schedule()
 
         sched = self.new_schedule()
         sched.job = "eks_nodegroup"
-        sched.archive.timeout = 3600
+        sched.archive.run_timeout = 3300
         sched.archive.timewait = 120
-        sched.automation_phase = "infrastructure"
         sched.human_description = "Create EKS nodegroup"
         self.add_schedule()
 
