@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
+"""Baseline. Neither trial should run this version."""
+
 from os import environ as env
 
 from config0_stack_runtime.run_store import write_entry
 
-write_entry(env["RUN_ID"], ["observed", env["QUEUE_ID"]], "accepted", env=env)
+write_entry(env["RUN_ID"], ["observed", env["QUEUE_ID"]], "baseline", env=env)

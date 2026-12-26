@@ -1,43 +1,30 @@
-"""One run directs a failing trial, its rerun, a removal and a kept add."""
+"""Run the first trial. A later stack decides whether to try the second."""
 
-import base64
-import time
+from config0_stack_runtime import newStack
 
 
 def run(stackargs):
     stack = newStack(stackargs)
-    stack.parse.add_required(key="trial_name", types="str")
-    stack.parse.add_required(key="kept_name", types="str")
-    stack.parse.add_required(key="family", types="str")
-    stack.parse.add_required(key="trial_yaml", types="str")
-    stack.parse.add_required(key="kept_yaml", types="str")
+    stack.parse.add_required(key="trial_sources", types="list")
     stack.parse.add_required(key="probe_hashes", types="list")
-    stack.parse.add_required(key="commits", types="list")
-    stack.add_substack("config0-hub:::aws::run_definition_wait", label="run_definition_order")
+    stack.add_substack("williaumwu:::config0-e2e-authoring::input_stack", label="input_stack")
     stack.add_substack("williaumwu:::config0-e2e-authoring::retry_trial", label="retry_trial")
-    stack.add_substack("williaumwu:::config0-e2e-authoring::keep_run_definition", label="keep_run_definition")
-    stack.add_script("williaumwu:::config0-e2e-authoring::check-run-definition", label="check_trial")
+    stack.add_script("williaumwu:::config0-e2e-authoring::trial-check", label="check_trial")
     stack.init_variables()
     stack.init_substacks()
     stack.init_scripts()
 
-    first, second = stack.commits
-    reject, accept = stack.probe_hashes
-    stack.run_definition_order.insert(arguments={
-        "run_definition_action": "add", "run_definition_path": ["run_definitions", 1], "run_definition_wait_seconds": 900,
-        "run_definition_request": {"owner": "williaumwu", "run_definition_name": stack.trial_name,
-                            "yml_content": base64.b64decode(stack.trial_yaml, validate=True).decode(),
-                            "kind": "trial", "family": stack.family},
+    first, second = stack.trial_sources
+    first_hash, second_hash = stack.probe_hashes
+    scan = stack.add_scan_order(
+        repo_owner=first["repo_owner"], repo_name=first["repo_name"],
+        branch=first["repo_branch"], commit=first["commit_hash"], run_store_key=["scans", 1],
+        human_description="Scan the first trial",
+    )
+    outer = stack.input_stack.insert(arguments={"scan_queue_id": scan["queue_id"]})
+    stack.check_trial.run(retries=1, env_vars={
+        "TRIAL_ROUND": "1", "TRIAL_INSERT": outer["queue_id"], "TRIAL_SCAN": scan["queue_id"],
+        "TRIAL_COMMIT": first["commit_hash"], "TRIAL_HASH": first_hash,
     })
-    stack.check_trial.run(retries=1, env_vars={"CHECK_NUMBER": "1", "CHECK_COMMIT": first, "CHECK_HASH": reject})
-    # The fixture driver, not Z, uses the person's Rerun button. Allow a wait longer than one consumer.
-    deadline = str(int(time.time()) + 1800)
-    for index in range(3):
-        stack.check_trial.run(retries=1, timeout=600, env_vars={"RERUN_DEADLINE": deadline, "PASS": str(index)})
-    stack.retry_trial.insert(arguments={"check_commit": second, "check_hash": accept})
-    stack.run_definition_order.insert(arguments={"run_definition_action": "remove", "run_definition_path": ["run_definitions", 1],
-                                          "run_definition_wait_seconds": 900})
-    stack.keep_run_definition.insert(arguments={"kept_name": stack.kept_name, "kept_yaml": stack.kept_yaml,
-                                         "family": stack.family,
-                                         "check_commit": second, "check_hash": accept})
+    stack.retry_trial.insert(arguments={"second_source": second, "second_hash": second_hash})
     return stack.get_results()
