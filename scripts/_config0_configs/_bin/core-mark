@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# The execution group the agent chose runs this. The order log shows the line.
+set -euo pipefail
+echo "core-mark ran for ${CORE_SERVICE}"
