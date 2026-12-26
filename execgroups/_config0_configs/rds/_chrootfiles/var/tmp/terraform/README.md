@@ -29,7 +29,7 @@ module "rds" {
 
   allocated_storage = 20
   engine            = "mysql"
-  engine_version    = "9.7"
+  engine_version    = "8.0.46"
   instance_class    = "db.t3.small"
 
   cloud_tags = {
@@ -57,8 +57,8 @@ module "rds" {
 | subnet_ids | List of subnet IDs to include in the DB subnet group | `list(string)` | n/a | yes |
 | allocated_storage | The allocated storage size in gibibytes (GiB) | `number` | `10` | no |
 | engine | The database engine to use for the RDS instance | `string` | `"mysql"` | no |
-| engine_version | The version of the database engine to use | `string` | `"9.7"` | no |
-| instance_class | The instance type of the RDS instance | `string` | `"db.t3.micro"` | no |
+| engine_version | The version of the database engine to use | `string` | `"5.7"` | no |
+| instance_class | The instance type of the RDS instance | `string` | `"db.t2.micro"` | no |
 | multi_az | Specifies if the RDS instance is multi-AZ | `bool` | `false` | no |
 | storage_encrypted | Specifies whether the DB instance is encrypted | `bool` | `false` | no |
 | port | The port on which the DB accepts connections | `number` | `3306` | no |

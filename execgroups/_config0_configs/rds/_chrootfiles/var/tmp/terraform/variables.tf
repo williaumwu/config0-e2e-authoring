@@ -42,7 +42,7 @@ variable "subnet_ids" {
 variable "allocated_storage" {
   description = "The allocated storage size in gibibytes (GiB)"
   type        = number
-  default     = 14
+  default     = 10
 }
 
 variable "engine" {
@@ -54,13 +54,13 @@ variable "engine" {
 variable "engine_version" {
   description = "The version of the database engine to use"
   type        = string
-  default     = "9.7"
+  default     = "5.7"
 }
 
 variable "instance_class" {
   description = "The instance type of the RDS instance"
   type        = string
-  default     = "db.t3.micro"
+  default     = "db.t2.micro"
 }
 
 variable "multi_az" {

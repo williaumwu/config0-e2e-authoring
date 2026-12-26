@@ -49,7 +49,7 @@ def run(stackargs):
                              types="str")
 
     stack.parse.add_optional(key="engine_version",
-                             default="9.7",
+                             default="8.0.46",
                              tags="tfvar",
                              types="str")
 
@@ -129,7 +129,7 @@ def run(stackargs):
                              types="str")
 
     stack.parse.add_optional(key="aws_default_region",
-                             default="ap-northeast-1",
+                             default="eu-west-1",
                              tags="tfvar,db,resource,tf_exec_env",
                              types="str")
 
@@ -142,7 +142,7 @@ def run(stackargs):
                              types="bool")
 
     # add execgroup
-    stack.add_execgroup("williaumwu:::config0-e2e-authoring::rds",
+    stack.add_execgroup("config0-hub:::aws_storage::rds",
                         "tf_execgroup")
 
     # add substack
@@ -189,13 +189,13 @@ def run(stackargs):
 
     # use the terraform constructor (helper)
     # the rds execgroup's module (terraform-aws-modules/rds/aws 7.2.2) needs
-    # OpenTofu >= 1.11.1; 1.13.11 is the newest OpenTofu release.
+    # OpenTofu >= 1.11.1; 1.11.14 is the newest 1.11 release.
     tf = TFConstructor(stack=stack,
                        execgroup_name=stack.tf_execgroup.name,
                        provider="aws",
                        resource_name=stack.rds_name,
                        resource_type="rds",
-                       tf_runtime="tofu:1.13.11")
+                       tf_runtime="tofu:1.11.14")
 
     tf.include(maps={"db_id": "arn", "id": "arn"})
 

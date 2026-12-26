@@ -23,7 +23,7 @@ module "vpc" {
   source = "./path/to/module"
 
   vpc_name          = "my-application-vpc"
-  aws_default_region = "ap-northeast-1"
+  aws_default_region = "us-west-2"
   
   cloud_tags = {
     Environment = "Production"
