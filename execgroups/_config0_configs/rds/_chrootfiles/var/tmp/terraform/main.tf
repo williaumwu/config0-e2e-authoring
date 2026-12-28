@@ -35,7 +35,7 @@ module "db" {
   backup_window           = var.backup_window
   maintenance_window      = var.maintenance_window
 
-  # From the stack: the module's own default (skip_final_snapshot = false)
+  # From the workflow: the module's own default (skip_final_snapshot = false)
   # leaves a final snapshot behind after every destroy.
   skip_final_snapshot = var.skip_final_snapshot
   deletion_protection = var.deletion_protection

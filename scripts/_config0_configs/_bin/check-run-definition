@@ -5,8 +5,8 @@ from os import environ as env
 import time
 
 from config0_qhost_client import QHostClient
-from config0_stack_runtime import newStack, read_bound_doc_json
-from config0_stack_runtime.run_assets import worker_resolver
+from config0_workflow_runtime import newWorkflow, read_bound_doc_json
+from config0_workflow_runtime.run_assets import worker_resolver
 
 REPO = "github::::williaumwu:::config0-e2e-authoring::"
 
@@ -45,14 +45,14 @@ def _check(client, store, number):
     orders = [order for fork in doc["run_data"]["rendered"]["forks"] for order in fork["orders"]]
     scan_order, = [order for order in orders if order["role"] == "repository/scan"]
     insert, = [order for order in orders if order["role"] == "instruction/add" and "scan_queue_id" in order["params"]]
-    entry, = [order for order in orders if order["role"] == "stack/trial_entry"]
+    entry, = [order for order in orders if order["role"] == "workflow/trial_entry"]
     probe, = [order for order in orders if order["role"] == "resource/cli/shellout"]
-    trial = newStack({"run_id": run}).run_store
+    trial = newWorkflow({"run_id": run}).run_store
     scan = trial.get("scan")
-    pin = entry["params"]["stack"]
+    pin = entry["params"]["workflow"]
     if (not scan or scan["status"] != "success" or scan["run_id"] != run or scan["queue_id"] != scan_order["queue_id"]
             or scan["checked_commit"] != env["CHECK_COMMIT"] or insert["params"]["scan_queue_id"] != scan["queue_id"]
-            or insert["params"]["inputted"]["name"] != pin or scan["stacks"].get("trial_entry") != pin
+            or insert["params"]["inputted"]["name"] != pin or scan["workflows"].get("trial_entry") != pin
             or pin.rpartition(":")[0] != f"{REPO}trial_entry"
             or any(order["status"] != "completed" for order in (scan_order, insert, entry))):
         raise ValueError(f"Run {run} did not execute the entry selected by its scan")
@@ -81,7 +81,7 @@ def _check(client, store, number):
 
 if __name__ == "__main__":
     qhost = QHostClient.from_run_token(env["QHOST_URL"], env["QHOST_JWT_TOKEN"])
-    parent = newStack({"run_id": env["RUN_ID"]}).run_store
+    parent = newWorkflow({"run_id": env["RUN_ID"]}).run_store
     if "RERUN_DEADLINE" in env:
         _find_rerun(qhost, parent)
     else:

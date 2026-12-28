@@ -7,9 +7,9 @@ from os import environ as env
 import boto3
 
 from config0_orders import generate_queue_id
-from config0_stack_runtime import newStack, read_bound_doc_json
-from config0_stack_runtime.run_assets import worker_resolver
-from config0_stack_runtime.run_store import write_entry
+from config0_workflow_runtime import newWorkflow, read_bound_doc_json
+from config0_workflow_runtime.run_assets import worker_resolver
+from config0_workflow_runtime.run_store import write_entry
 
 
 REPO = "github::::williaumwu:::config0-e2e-authoring::"
@@ -23,11 +23,11 @@ def row(client, queue_id):
 
 
 def check(scan, entry, probe, observed, doc):
-    pin = json.loads(entry["params"]["S"])["stack"]
+    pin = json.loads(entry["params"]["S"])["workflow"]
     if (not scan or scan["status"] != "success" or scan["queue_id"] != env["TRIAL_SCAN"]
             or scan["run_id"] != env["RUN_ID"] or scan["checked_commit"] != env["TRIAL_COMMIT"]
-            or pin != scan["stacks"].get("trial_entry") or pin.rpartition(":")[0] != f"{REPO}trial_entry"
-            or entry["role"]["S"] != "stack/trial_entry" or entry["status"]["S"] != "completed"
+            or pin != scan["workflows"].get("trial_entry") or pin.rpartition(":")[0] != f"{REPO}trial_entry"
+            or entry["role"]["S"] != "workflow/trial_entry" or entry["status"]["S"] != "completed"
             or doc["fqn"] != pin):
         raise ValueError("the executed entry differs from the selected trial")
     [lock] = doc["locked_dependencies"]
@@ -58,18 +58,18 @@ def main():
         aws_secret_access_key=env["CONFIG0_QUEUE_AWS_SECRET_ACCESS_KEY"],
         aws_session_token=env["CONFIG0_QUEUE_AWS_SESSION_TOKEN"],
     )
-    # Each insert and stack in this fixture emits exactly one child.
+    # Each insert and workflow in this fixture emits exactly one child.
     entry_id = env["TRIAL_INSERT"]
     for _ in range(3):
         entry_id = generate_queue_id(parent_queue_id=entry_id, suffix=1)
     probe_id = generate_queue_id(parent_queue_id=entry_id, suffix=1)
     entry = row(client, entry_id)
     probe = row(client, probe_id)
-    pin = json.loads(entry["params"]["S"])["stack"]
+    pin = json.loads(entry["params"]["S"])["workflow"]
     resolver = worker_resolver(dict(env), region=env["AWS_DEFAULT_REGION"])
     doc, _ = read_bound_doc_json(resolver, pin)
     run_id = env["RUN_ID"]
-    store = newStack({"run_id": run_id}).run_store
+    store = newWorkflow({"run_id": run_id}).run_store
     number = int(env["TRIAL_ROUND"])
     result = check(store.get(["scans", number]), entry, probe, store.get(["observed", probe_id]), doc)
     write_entry(run_id, ["checks", number], result, env=env)
