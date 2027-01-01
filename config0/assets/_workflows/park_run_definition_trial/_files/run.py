@@ -7,7 +7,7 @@ def run(workflowargs):
     workflow = newWorkflow(workflowargs)
     workflow.archive.run_timeout = 900
     workflow.parse.add_required(key="trial_names", types="list")
-    workflow.parse.add_required(key="family", types="str")
+    workflow.parse.add_required(key="project", types="str")
     workflow.parse.add_required(key="trial_yamls", types="list")
     workflow.parse.add_required(key="run_definition_wait_seconds", types="int")
     workflow.add_script("williaumwu:::config0-e2e-authoring::check-park-trial", label="check_trial")
@@ -25,10 +25,10 @@ def run(workflowargs):
         "run_definition_wait_seconds": workflow.run_definition_wait_seconds,
         "run_definition_request": {"owner": "williaumwu", "run_definition_name": first,
                             "yml_content": base64.b64decode(reject, validate=True).decode(),
-                            "kind": "trial", "family": workflow.family},
+                            "kind": "trial", "project": workflow.project},
     })
     workflow.check_trial.run(retries=1, env_vars={"CHECK_POINT": "after_first"})
-    workflow.retry_trial.insert(arguments={"trial_name": second, "trial_yaml": accept, "family": workflow.family,
+    workflow.retry_trial.insert(arguments={"trial_name": second, "trial_yaml": accept, "project": workflow.project,
                                         "run_definition_wait_seconds": workflow.run_definition_wait_seconds})
     workflow.check_trial.run(retries=1, env_vars={"CHECK_POINT": "after_second"})
     return workflow.get_results()

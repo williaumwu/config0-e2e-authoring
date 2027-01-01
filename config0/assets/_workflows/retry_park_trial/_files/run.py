@@ -7,7 +7,7 @@ def run(workflowargs):
     workflow = newWorkflow(workflowargs)
     workflow.parse.add_required(key="trial_name", types="str")
     workflow.parse.add_required(key="trial_yaml", types="str")
-    workflow.parse.add_required(key="family", types="str")
+    workflow.parse.add_required(key="project", types="str")
     workflow.parse.add_required(key="run_definition_wait_seconds", types="int")
     workflow.add_subworkflow("config0-hub:::aws::run_definition_wait", label="run_definition_order")
     workflow.init_variables()
@@ -22,6 +22,6 @@ def run(workflowargs):
         "run_definition_wait_seconds": workflow.run_definition_wait_seconds,
         "run_definition_request": {"owner": "williaumwu", "run_definition_name": workflow.trial_name,
                             "yml_content": base64.b64decode(workflow.trial_yaml, validate=True).decode(),
-                            "kind": "trial", "family": workflow.family},
+                            "kind": "trial", "project": workflow.project},
     })
     return workflow.get_results()

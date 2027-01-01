@@ -7,7 +7,7 @@ def run(workflowargs):
     workflow = newWorkflow(workflowargs)
     workflow.parse.add_required(key="kept_name", types="str")
     workflow.parse.add_required(key="kept_yaml", types="str")
-    workflow.parse.add_required(key="family", types="str")
+    workflow.parse.add_required(key="project", types="str")
     workflow.parse.add_required(key="check_commit", types="str")
     workflow.parse.add_required(key="check_hash", types="str")
     workflow.add_subworkflow("config0-hub:::aws::run_definition_wait", label="run_definition_order")
@@ -24,7 +24,7 @@ def run(workflowargs):
         "run_definition_action": "add", "run_definition_path": ["run_definitions", 3], "run_definition_wait_seconds": 900,
         "run_definition_request": {"owner": "williaumwu", "run_definition_name": workflow.kept_name,
                             "yml_content": base64.b64decode(workflow.kept_yaml, validate=True).decode(),
-                            "kind": "kept", "family": workflow.family},
+                            "kind": "kept", "project": workflow.project},
     })
     workflow.check_kept.run(retries=1, env_vars={"CHECK_NUMBER": "3", "CHECK_COMMIT": workflow.check_commit,
                                             "CHECK_HASH": workflow.check_hash})

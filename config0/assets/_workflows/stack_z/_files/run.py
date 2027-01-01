@@ -8,7 +8,7 @@ def run(workflowargs):
     workflow = newWorkflow(workflowargs)
     workflow.parse.add_required(key="trial_name", types="str")
     workflow.parse.add_required(key="kept_name", types="str")
-    workflow.parse.add_required(key="family", types="str")
+    workflow.parse.add_required(key="project", types="str")
     workflow.parse.add_required(key="trial_yaml", types="str")
     workflow.parse.add_required(key="kept_yaml", types="str")
     workflow.parse.add_required(key="probe_hashes", types="list")
@@ -27,7 +27,7 @@ def run(workflowargs):
         "run_definition_action": "add", "run_definition_path": ["run_definitions", 1], "run_definition_wait_seconds": 900,
         "run_definition_request": {"owner": "williaumwu", "run_definition_name": workflow.trial_name,
                             "yml_content": base64.b64decode(workflow.trial_yaml, validate=True).decode(),
-                            "kind": "trial", "family": workflow.family},
+                            "kind": "trial", "project": workflow.project},
     })
     workflow.check_trial.run(retries=1, env_vars={"CHECK_NUMBER": "1", "CHECK_COMMIT": first, "CHECK_HASH": reject})
     # The fixture driver, not Z, uses the person's Rerun button. Allow a wait longer than one consumer.
@@ -38,6 +38,6 @@ def run(workflowargs):
     workflow.run_definition_order.insert(arguments={"run_definition_action": "remove", "run_definition_path": ["run_definitions", 1],
                                           "run_definition_wait_seconds": 900})
     workflow.keep_run_definition.insert(arguments={"kept_name": workflow.kept_name, "kept_yaml": workflow.kept_yaml,
-                                         "family": workflow.family,
+                                         "project": workflow.project,
                                          "check_commit": second, "check_hash": accept})
     return workflow.get_results()
